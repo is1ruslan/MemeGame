@@ -76,6 +76,35 @@ export function startNewRound(session: Session, all: string[], rng: () => number
   }
 }
 
+export function setConnected(session: Session, username: string, connected: boolean, now: number): Session {
+  const p = session.players[username]
+  if (!p) return session
+  return {
+    ...session,
+    players: { ...session.players, [username]: { ...p, connected, disconnectedAt: connected ? null : now } },
+  }
+}
+
+export function deactivatePlayer(session: Session, username: string, all: string[], rng: () => number = Math.random): Session {
+  const p = session.players[username]
+  if (!p) return session
+  let next: Session = {
+    ...session,
+    players: { ...session.players, [username]: { ...p, active: false, connected: false } },
+    votes: session.votes.filter((v) => v !== username),
+    stopGameVotes: session.stopGameVotes.filter((v) => v !== username),
+  }
+  const active = activePlayers(next)
+  if (active.length > 0 && next.votes.length >= active.length) {
+    next = startNewRound(next, all, rng)
+  }
+  return next
+}
+
+export function hasLivingPlayers(session: Session): boolean {
+  return Object.values(session.players).some((p) => p.active || p.connected)
+}
+
 export function voteForMeme(session: Session, voter: string, voteFor: string, all: string[], rng: () => number = Math.random): Session {
   if (session.votes.includes(voter)) return session
   const target = session.players[voteFor]

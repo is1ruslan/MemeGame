@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { createSession, pickSituation } from '../src/game/logic'
 import { joinPlayer, setDeck, selectMeme, activePlayers } from '../src/game/logic'
 import { voteForMeme, startNewRound, voteForStopGame, isGameStopped, startNewGame } from '../src/game/logic'
+import { setConnected, deactivatePlayer, hasLivingPlayers } from '../src/game/logic'
 
 const SITS = ['a', 'b', 'c']
 
@@ -143,5 +144,48 @@ describe('startNewGame', () => {
     expect(s.players.b.deck).toEqual(['y'])
     expect(s.players.b.selectedMeme).toBeNull()
     expect(s.votes).toEqual([])
+  })
+})
+
+describe('setConnected', () => {
+  it('marks disconnected with a timestamp but keeps active', () => {
+    let s = joinPlayer(createSession('r', SITS, () => 0), 'a', [])
+    s = setConnected(s, 'a', false, 1000)
+    expect(s.players.a.connected).toBe(false)
+    expect(s.players.a.active).toBe(true)
+    expect(s.players.a.disconnectedAt).toBe(1000)
+  })
+})
+
+describe('deactivatePlayer', () => {
+  it('hides the player and clears their votes', () => {
+    let s = twoPlayers()
+    s = voteForStopGame(s, 'a')
+    s = deactivatePlayer(s, 'a', SITS, () => 0)
+    expect(s.players.a.active).toBe(false)
+    expect(s.players.a.connected).toBe(false)
+    expect(s.stopGameVotes).not.toContain('a')
+  })
+  it('keeps the player record and points for restore', () => {
+    let s = twoPlayers()
+    s = voteForMeme(s, 'a', 'b', SITS, () => 0) // b: 1 point
+    s = deactivatePlayer(s, 'b', SITS, () => 0)
+    expect(s.players.b.points).toBe(1)
+  })
+  it('advances the round when the remaining active player has already voted', () => {
+    // a and b active, a voted, b still has not. Deactivating b should complete the round.
+    let s = twoPlayers()
+    s = voteForMeme(s, 'a', 'b', SITS, () => 0) // votes: [a], round not yet complete (2 active)
+    expect(s.currentRound).toBe(1)
+    s = deactivatePlayer(s, 'b', SITS, () => 0) // now 1 active (a), a already voted -> round completes
+    expect(s.currentRound).toBe(2)
+  })
+})
+
+describe('hasLivingPlayers', () => {
+  it('is false when everyone is inactive and disconnected', () => {
+    let s = joinPlayer(createSession('r', SITS, () => 0), 'a', [])
+    s = deactivatePlayer(s, 'a', SITS, () => 0)
+    expect(hasLivingPlayers(s)).toBe(false)
   })
 })
