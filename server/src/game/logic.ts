@@ -58,3 +58,63 @@ export function selectMeme(session: Session, username: string, meme: string): Se
 export function activePlayers(session: Session): Player[] {
   return Object.values(session.players).filter((p) => p.active)
 }
+
+export function startNewRound(session: Session, all: string[], rng: () => number = Math.random): Session {
+  const { situation, used } = pickSituation(session.usedSituations, all, rng)
+  const players: Record<string, Player> = {}
+  for (const [name, p] of Object.entries(session.players)) {
+    players[name] = { ...p, selectedMeme: null }
+  }
+  return {
+    ...session,
+    currentSituation: situation,
+    usedSituations: used,
+    currentRound: session.currentRound + 1,
+    votes: [],
+    stopGameVotes: [],
+    players,
+  }
+}
+
+export function voteForMeme(session: Session, voter: string, voteFor: string, all: string[], rng: () => number = Math.random): Session {
+  if (session.votes.includes(voter)) return session
+  const target = session.players[voteFor]
+  if (!target) return session
+  let next: Session = {
+    ...session,
+    votes: [...session.votes, voter],
+    players: { ...session.players, [voteFor]: { ...target, points: target.points + 1 } },
+  }
+  if (next.votes.length >= activePlayers(next).length) {
+    next = startNewRound(next, all, rng)
+  }
+  return next
+}
+
+export function voteForStopGame(session: Session, voter: string): Session {
+  if (session.stopGameVotes.includes(voter)) return session
+  return { ...session, stopGameVotes: [...session.stopGameVotes, voter] }
+}
+
+export function isGameStopped(session: Session): boolean {
+  const active = activePlayers(session).length
+  if (active === 0) return false
+  return session.stopGameVotes.length / active >= 0.5
+}
+
+export function startNewGame(session: Session, all: string[], rng: () => number = Math.random): Session {
+  const { situation, used } = pickSituation([], all, rng)
+  const players: Record<string, Player> = {}
+  for (const [name, p] of Object.entries(session.players)) {
+    players[name] = { ...p, points: 0, selectedMeme: null }
+  }
+  return {
+    ...session,
+    currentSituation: situation,
+    usedSituations: used,
+    currentRound: 1,
+    votes: [],
+    stopGameVotes: [],
+    players,
+  }
+}
