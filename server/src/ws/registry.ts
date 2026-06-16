@@ -1,6 +1,6 @@
 import type { WebSocket } from 'ws'
-import type { Session } from '../game/types'
-import type { ServerMessage } from '../protocol'
+import type { Session } from '../game/types.js'
+import type { ServerMessage } from '../protocol.js'
 
 export type Conn = WebSocket & { roomId?: string; username?: string }
 

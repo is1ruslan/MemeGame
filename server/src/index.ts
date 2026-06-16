@@ -1,23 +1,30 @@
 import express from 'express'
 import expressWs from 'express-ws'
 import { createClient, type RedisClientType } from 'redis'
-import { PORT, REDIS_URL, GRACE_MS, SESSION_TTL_SECONDS } from './config'
-import { RedisStore } from './store/redisStore'
-import { InMemoryStore } from './store/inMemoryStore'
-import type { SessionStore } from './store/sessionStore'
-import { situations } from './game/situations'
-import { handleMessage, handleDisconnect } from './ws/connection'
-import { setConnected } from './game/logic'
-import { addToRoom, removeConn, broadcast, type Conn } from './ws/registry'
-import { scheduleGrace, cancelGrace } from './ws/graceTimers'
-import type { ClientMessage } from './protocol'
+import { PORT, REDIS_URL, GRACE_MS, SESSION_TTL_SECONDS } from './config.js'
+import { RedisStore } from './store/redisStore.js'
+import { InMemoryStore } from './store/inMemoryStore.js'
+import type { SessionStore } from './store/sessionStore.js'
+import { situations } from './game/situations.js'
+import { handleMessage, handleDisconnect } from './ws/connection.js'
+import { setConnected } from './game/logic.js'
+import { addToRoom, removeConn, broadcast, connectionsForUser, type Conn } from './ws/registry.js'
+import { scheduleGrace, cancelGrace } from './ws/graceTimers.js'
+import type { ClientMessage } from './protocol.js'
 
 async function main() {
   const { app } = expressWs(express())
 
   let store: SessionStore
   try {
-    const client: RedisClientType = createClient({ url: REDIS_URL })
+    const client: RedisClientType = createClient({
+      url: REDIS_URL,
+      socket: {
+        connectTimeout: 3000,
+        reconnectStrategy: (retries) =>
+          retries > 3 ? new Error('Redis unavailable') : Math.min(retries * 200, 1000),
+      },
+    })
     client.on('error', (e) => console.error('Redis error', e))
     await client.connect()
     store = new RedisStore(client, SESSION_TTL_SECONDS)
@@ -62,7 +69,7 @@ async function main() {
       removeConn(ws)
       if (!roomId || !username) return
       // If the player still has another live socket, do nothing.
-      // (registry no longer contains this ws; check remaining)
+      if (connectionsForUser(roomId, username).length > 0) return // another tab still open
       const stillConnected = await markDisconnected(store, roomId, username)
       if (stillConnected) broadcast(roomId, stillConnected)
 

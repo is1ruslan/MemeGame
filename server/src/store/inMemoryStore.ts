@@ -1,5 +1,5 @@
-import type { Session } from '../game/types'
-import type { SessionStore } from './sessionStore'
+import type { Session } from '../game/types.js'
+import type { SessionStore } from './sessionStore.js'
 
 export class InMemoryStore implements SessionStore {
   private map = new Map<string, Session>()

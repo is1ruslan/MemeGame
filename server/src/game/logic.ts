@@ -1,4 +1,4 @@
-import type { Player, Session } from './types'
+import type { Player, Session } from './types.js'
 
 export function pickSituation(
   used: string[],

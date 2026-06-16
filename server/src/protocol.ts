@@ -1,4 +1,4 @@
-import type { Session } from './game/types'
+import type { Session } from './game/types.js'
 
 export type ClientMessage =
   | { type: 'peek'; roomId: string }

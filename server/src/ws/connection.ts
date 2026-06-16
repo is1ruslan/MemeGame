@@ -1,11 +1,11 @@
-import type { SessionStore } from '../store/sessionStore'
-import type { ClientMessage } from '../protocol'
-import { situations } from '../game/situations'
+import type { SessionStore } from '../store/sessionStore.js'
+import type { ClientMessage } from '../protocol.js'
+import { situations } from '../game/situations.js'
 import {
   createSession, joinPlayer, selectMeme, setDeck, voteForMeme,
   voteForStopGame, startNewGame, deactivatePlayer, hasLivingPlayers,
-} from '../game/logic'
-import type { Session } from '../game/types'
+} from '../game/logic.js'
+import type { Session } from '../game/types.js'
 
 /** Apply a client message to the store. Returns the affected session (for broadcast) or null. */
 export async function handleMessage(

@@ -1,6 +1,6 @@
 import type { RedisClientType } from 'redis'
-import type { Session } from '../game/types'
-import type { SessionStore } from './sessionStore'
+import type { Session } from '../game/types.js'
+import type { SessionStore } from './sessionStore.js'
 
 export class RedisStore implements SessionStore {
   constructor(
