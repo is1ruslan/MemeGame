@@ -108,8 +108,10 @@ Two flags per player — `connected` (live socket) and `active` (visible partici
   (points, deck) is **kept** for restore. Round-completion is **re-checked on deactivation**
   so an inactive player can't block the round.
 - **Reconnect with same nickname** (while the room still exists) → reactivated with full progress.
-- **Explicit leave** ("Выйти" button) → same as a grace-expired deactivation (record retained
-  for the session's lifetime), or full removal — see Open question below.
+- **Explicit leave** ("Выйти" button) → **deactivates** the player like a grace-expired
+  disconnect (record retained and restorable while the room lives), but **clears this browser's
+  saved nickname** for the room so the entry modal won't auto-suggest resuming. Rejoining with
+  the same nickname still restores progress.
 - **Room cleanup** ("until empty"): when the **last** active player's grace expires with no
   reconnect, the room is deleted. A sliding **Redis TTL** (~6h, refreshed on every write) is
   the crash-safety net.
@@ -174,9 +176,9 @@ Light / no tests for purely presentational components.
 - Authentication / accounts.
 - Production deployment infra beyond the docker-compose stack (no k8s, no CI/CD).
 
-## Open questions to resolve during planning
+## Resolved questions
 
-- **Explicit "Выйти" vs disconnect**: should pressing "Выйти" fully forget the player
-  (clear localStorage + delete record) or just deactivate like a grace-expired disconnect?
-  Leaning: clear this browser's localStorage nickname for the room AND deactivate the record,
-  but keep the record restorable while the room lives (consistent with "rejoin restores").
+- **Explicit "Выйти" vs disconnect** → option (b): pressing "Выйти" **deactivates** the player
+  (record kept and restorable while the room lives) and **clears this browser's localStorage
+  nickname** for the room so the entry modal won't auto-suggest resuming. Rejoining with the
+  same nickname restores progress.
