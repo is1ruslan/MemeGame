@@ -1,0 +1,117 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { useGameSocket } from '../hooks/useGameSocket'
+import { getNickname, setNickname, clearNickname } from '../storage'
+import { memes } from '../memes'
+import EntryModal from './EntryModal'
+import Header from './Header'
+import Players from './Players'
+import Situations from './Situations'
+import MyMemes from './MyMemes'
+import Footer from './Footer'
+import PhoneBg from '../assets/icons/bg-phone.png'
+import TabletBg from '../assets/icons/bg-tablet.png'
+import PcBg from '../assets/icons/bg-pc.png'
+
+function generateDeck(): string[] {
+  const deck: string[] = []
+  while (deck.length < 9) {
+    const meme = memes[Math.floor(Math.random() * memes.length)]
+    if (!deck.includes(meme)) deck.push(meme)
+  }
+  return deck
+}
+
+export default function GameField() {
+  const { id = '' } = useParams()
+  const game = useGameSocket(id)
+  const [username, setUsername] = useState<string | null>(null)
+  const [showModal, setShowModal] = useState(true)
+  const [darkMode, setDarkMode] = useState(false)
+
+  const remembered = useMemo(() => getNickname(id), [id])
+  const session = game.session
+  const me = username ? session?.players[username] : undefined
+
+  // dark mode side effect
+  useEffect(() => {
+    document.body.classList.toggle('dark', darkMode)
+  }, [darkMode])
+
+  const joinAs = (name: string, isResume: boolean) => {
+    const existingDeck = session?.players[name]?.deck
+    const deck = isResume && existingDeck && existingDeck.length ? existingDeck : generateDeck()
+    setUsername(name)
+    setNickname(id, name)
+    game.join(name, deck)
+    setShowModal(false)
+  }
+
+  const activeCount = session ? Object.values(session.players).filter((p) => p.active).length : 0
+  const isGameStopped = session ? activeCount > 0 && session.stopGameVotes.length / activeCount >= 0.5 : false
+
+  const share = async () => {
+    const url = `${window.location.origin}/${id}`
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Memezis', text: 'Заходи играть', url }) } catch { /* cancelled */ }
+    } else if (navigator.clipboard) {
+      try { await navigator.clipboard.writeText(url); alert('Ссылка скопирована') } catch { alert('Скопируй ссылку вручную: ' + url) }
+    } else {
+      alert('Скопируй ссылку вручную: ' + url)
+    }
+  }
+
+  const leave = () => {
+    if (username) {
+      game.leave(username)
+      clearNickname(id)
+    }
+    setUsername(null)
+    setShowModal(true)
+  }
+
+  return (
+    <div className={`game ${darkMode ? 'dark' : ''}`}>
+      <EntryModal
+        show={showModal}
+        roomId={id}
+        rememberedNickname={remembered}
+        roomLink={`${window.location.host}/${id}`}
+        onShare={share}
+        onEnter={(name) => joinAs(name, false)}
+        onContinue={(name) => joinAs(name, true)}
+      />
+      <Header darkMode={darkMode} setDarkMode={setDarkMode} />
+      <Players
+        session={session}
+        voteForMeme={(target) => {
+          if (!username || !session) return
+          const targetPlayer = session.players[target]
+          if (!targetPlayer?.selectedMeme) return
+          if (activeCount === 1 || target !== username) game.voteForMeme(username, target)
+        }}
+        isGameStopped={isGameStopped}
+        share={share}
+        startNewGame={() => { if (isGameStopped) game.startNewGame() }}
+      />
+      <Situations session={session} />
+      <MyMemes
+        deck={me?.deck ?? []}
+        onUseCard={(meme) => { if (username && !me?.selectedMeme) game.selectMeme(username, meme) }}
+        onSwapCard={(newDeck) => { if (username) game.changeDeck(username, newDeck) }}
+      />
+      <Footer
+        session={session}
+        onLeave={leave}
+        onVoteStop={() => { if (username && session && !session.stopGameVotes.includes(username)) game.voteForStopGame(username) }}
+        countUsers={activeCount}
+        onShare={share}
+      />
+      <div className="emojies-bg">
+        <img className="pc-bg" src={PcBg} alt="" />
+        <img className="phone-bg" src={PhoneBg} alt="" />
+        <img className="tablet-bg" src={TabletBg} alt="" />
+      </div>
+    </div>
+  )
+}
