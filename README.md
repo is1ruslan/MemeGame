@@ -1,4 +1,4 @@
-<div align='center'><img style="width:16%" src='./public/logo.png'/></div>
+<div align='center'><img style="width:16%" src='./client/public/logo.png'/></div>
 
 # Meme Game App
 <h2>About the project</h2>
@@ -20,14 +20,21 @@
 
 <!-- 👉 Live site: <a href='https://memezis.app/'>Memezis</a> -->
 
-<h3>Build with:</h3>
+## Run with Docker
 
-» React.js <br>
-» WebSocket <br>
-» Node.js <br>
-» Express <br>
-» React-Bootstrap <br>
-» Bootstrap <br>
+    docker compose up --build
+
+- Client: http://localhost:3000
+- Server (WebSocket): ws://localhost:5000
+- Redis: localhost:6379
+
+## Local development
+
+Server:  cd server && npm install && npm run dev
+Client:  cd client && npm install && cp .env.example .env && npm run dev
+
+## Tech stack
+React + TypeScript (Vite) · Node + Express + express-ws (TypeScript) · Redis · Docker
 
 <br>
 
