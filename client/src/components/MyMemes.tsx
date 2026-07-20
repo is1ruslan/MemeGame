@@ -2,8 +2,8 @@ import { memes } from '../memes'
 
 type MyMemesProps = {
   deck: string[]
-  onUseCard: (meme: string) => void      // selectMeme
-  onSwapCard: (newDeck: string[]) => void // changeDeck after swapping the used card
+  onUseCard: (meme: string) => void      // selectMeme (throw on the shared table)
+  onSwapCard: (newDeck: string[]) => void // replace the clicked card with a fresh one
 }
 
 export default function MyMemes({ deck, onUseCard, onSwapCard }: MyMemesProps) {
@@ -14,6 +14,8 @@ export default function MyMemes({ deck, onUseCard, onSwapCard }: MyMemesProps) {
       rand = Math.floor(Math.random() * memes.length)
     }
     const newDeck = deck.map((m, i) => (i === index ? memes[rand] : m))
+    // First click of the round commits the selection (server ignores later ones);
+    // every click also swaps the clicked card out for a new one.
     onUseCard(used)
     onSwapCard(newDeck)
   }

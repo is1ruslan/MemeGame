@@ -10,6 +10,7 @@ import { handleMessage, handleDisconnect } from './ws/connection.js'
 import { setConnected } from './game/logic.js'
 import { addToRoom, removeConn, broadcast, connectionsForUser, type Conn } from './ws/registry.js'
 import { scheduleGrace, cancelGrace } from './ws/graceTimers.js'
+import { withLock } from './ws/lock.js'
 import type { ClientMessage } from './protocol.js'
 
 async function main() {
@@ -83,11 +84,13 @@ async function main() {
   app.listen(PORT, () => console.log(`Server listening on ${PORT}`))
 
   async function markDisconnected(store: SessionStore, roomId: string, username: string) {
-    const session = await store.get(roomId)
-    if (!session || !session.players[username]) return null
-    const next = setConnected(session, username, false, Date.now())
-    await store.save(next)
-    return next
+    return withLock(roomId, async () => {
+      const session = await store.get(roomId)
+      if (!session || !session.players[username]) return null
+      const next = setConnected(session, username, false, Date.now())
+      await store.save(next)
+      return next
+    })
   }
 }
 
