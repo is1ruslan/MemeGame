@@ -1,3 +1,10 @@
+# This repo is edited from Windows but built and deployed on Linux, often in
+# the same session (Windows git for commits, WSL git to reach the server).
+# Without a rule here the two disagree about CRLF and each sees the other's
+# clean checkout as a tree full of modified files, which blocks deploy.sh.
+# Pinning LF everywhere makes both agree; no editor in use needs CRLF.
+* text=auto eol=lf
+
 # Shell scripts and server-side config must keep LF endings no matter what
 # core.autocrlf says on the machine that commits them: a CRLF shebang makes
 # Linux fail with "bad interpreter: /usr/bin/env bash^M".
