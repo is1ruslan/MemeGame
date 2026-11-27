@@ -1,0 +1,64 @@
+# Production stack for https://memezis.21-lucky.fun
+#
+# Differences from the dev docker-compose.yml:
+#   * every published port is bound to 127.0.0.1, so nothing is reachable from
+#     the internet directly - the host nginx is the only public door;
+#   * redis publishes no port at all and is only reachable over the compose
+#     network;
+#   * the client is built against the public wss:// URL instead of localhost.
+#
+# The host is shared with other apps, so container names and ports are
+# namespaced. Ports come from deploy/.env (see deploy/.env.example).
+
+name: memezis
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: memezis-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  server:
+    build: ./server
+    container_name: memezis-server
+    restart: unless-stopped
+    environment:
+      - PORT=5000
+      - REDIS_URL=redis://redis:6379
+      - GRACE_MS=20000
+      - SESSION_TTL_SECONDS=21600
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8881}:5000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_WS_URL: ${VITE_WS_URL:-wss://memezis.21-lucky.fun/ws}
+    container_name: memezis-client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "127.0.0.1:${CLIENT_PORT:-8880}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

@@ -37,7 +37,10 @@ async function main() {
 
   app.get('/health', (_req, res) => res.json({ ok: true }))
 
-  app.ws('/', (ws: Conn) => {
+  // Both paths serve the same socket. '/' keeps local dev (ws://localhost:5000)
+  // working unchanged; '/ws' lets a single public hostname put the static client
+  // at '/' and the socket at '/ws' behind one reverse proxy.
+  const handleConnection = (ws: Conn) => {
     ws.on('message', async (raw) => {
       let msg: ClientMessage
       try {
@@ -79,7 +82,10 @@ async function main() {
         if (next) broadcast(roomId, next)
       })
     })
-  })
+  }
+
+  app.ws('/', handleConnection)
+  app.ws('/ws', handleConnection)
 
   app.listen(PORT, () => console.log(`Server listening on ${PORT}`))
 
