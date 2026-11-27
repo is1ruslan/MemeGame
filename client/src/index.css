@@ -197,16 +197,17 @@ footer svg:hover {
   height: 4vw;
 }
 
-.phone-bg,
-.tablet-bg {
-  display: none;
-}
-
 .emojies-bg {
   position: absolute;
   top: 0;
   width: 98vw;
   z-index: 1;
+}
+
+/* The background is a single <picture>; which file loads is decided by the
+   <source media> attributes in GameField.tsx, not by display rules here. */
+.emojies-bg picture {
+  display: block;
 }
 
 .emojies-bg img {
@@ -333,14 +334,6 @@ footer svg:hover {
     height: 10vw;
   }
 
-  .pc-bg {
-    display: none;
-  }
-
-  .phone-bg {
-    display: block;
-  }
-
   .emojies-bg {
     width: 97vw;
     top: 0;
@@ -387,13 +380,3 @@ footer svg:hover {
   }
 }
 
-@media screen and (min-width: 700px) and (max-width: 900px) {
-  .pc-bg,
-  .phone-bg {
-    display: none;
-  }
-
-  .tablet-bg {
-    display: block;
-  }
-}

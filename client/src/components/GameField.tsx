@@ -9,9 +9,9 @@ import Players from './Players'
 import Situations from './Situations'
 import MyMemes from './MyMemes'
 import Footer from './Footer'
-import PhoneBg from '../assets/icons/bg-phone.png'
-import TabletBg from '../assets/icons/bg-tablet.png'
-import PcBg from '../assets/icons/bg-pc.png'
+import PhoneBg from '../assets/icons/bg-phone.webp'
+import TabletBg from '../assets/icons/bg-tablet.webp'
+import PcBg from '../assets/icons/bg-pc.webp'
 
 function generateDeck(): string[] {
   const deck: string[] = []
@@ -107,10 +107,20 @@ export default function GameField() {
         countUsers={activeCount}
         onShare={share}
       />
+      {/*
+        One <picture>, not three <img>. CSS `display: none` does not stop a
+        browser fetching an <img src>, so the old markup pulled all three
+        backgrounds - 4.4 MB - on every visit and then hid two of them.
+        <source media> is resolved before the request, so only the matching
+        image is ever downloaded. Breakpoints mirror the CSS they replace:
+        >900px pc, 700-900px tablet, <700px phone.
+      */}
       <div className="emojies-bg">
-        <img className="pc-bg" src={PcBg} alt="" />
-        <img className="phone-bg" src={PhoneBg} alt="" />
-        <img className="tablet-bg" src={TabletBg} alt="" />
+        <picture>
+          <source media="(min-width: 901px)" srcSet={PcBg} />
+          <source media="(min-width: 700px)" srcSet={TabletBg} />
+          <img src={PhoneBg} alt="" />
+        </picture>
       </div>
     </div>
   )
