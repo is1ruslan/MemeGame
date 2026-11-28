@@ -15,7 +15,13 @@ export default function MyMemes({ deck, onUseCard, onSwapCard }: MyMemesProps) {
   // Download the next few cards while the player is still looking at this hand.
   // Without this the replacement is only chosen on click, so the browser has to
   // fetch it before it can paint - 0.2s on a warm CDN hit, up to 0.9s cold.
+  //
+  // Not before there is a hand, though: this component is mounted behind the
+  // entry modal, and warming there would spend ~366 KB on someone who may never
+  // join. By the time an effect runs React has already committed the hand, so
+  // the nine cards on screen are requested first and the spares trail them.
   useEffect(() => {
+    if (deck.length === 0) return
     void pool.warm(deck)
   }, [pool, deck])
 
