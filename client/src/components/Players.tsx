@@ -42,11 +42,19 @@ export default function Players({ session, voteForMeme, isGameStopped, share, st
         <h5 style={{ color: playerStyles[playerName] }}>{playerName + isVoted}</h5>
         <h6 style={{ color: playerStyles[playerName] }}>{playerData.points}</h6>
         <button onClick={() => voteForMeme(playerName)}>
-          <img
-            className={`rounded ${playerData.selectedMeme ? 'selectedMeme' : 'nomeme'}`}
-            src={playerData.selectedMeme || ''}
-            alt=''
-          />
+          {playerData.selectedMeme ? (
+            <img className='rounded selectedMeme' src={playerData.selectedMeme} alt='' />
+          ) : (
+            /*
+              An empty slot is an empty element, not an <img src="">. Giving an
+              <img> no usable src does not clear it: the spec marks that request
+              broken, Chrome paints its broken-image glyph, and WebKit keeps the
+              previously decoded bitmap on screen - which is why a phone still
+              showed last round's meme lying on the table. .nomeme carries the
+              size, so the table does not reflow.
+            */
+            <div className='rounded nomeme' aria-hidden='true' />
+          )}
         </button>
       </div>
     )
