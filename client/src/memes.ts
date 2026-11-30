@@ -12,6 +12,12 @@
 // A further 9 meme-arsenal URLs were supplied on 2026-11-28: 7 were new and
 // were added, the other 2 were already here (byte-identical, same md5).
 //
+// On 2026-12-01 seven images were removed as duplicates of ones already in the
+// set - same picture, different file, so a hand could show it twice. They were
+// spotted on a numbered contact sheet of the whole catalogue and confirmed by
+// perceptual hash. Note that near-duplicates survive this check when they are
+// re-crops or carry a caption band, so a plain md5 pass is not enough.
+//
 // Filename prefixes record where an image came from:
 //   (none)     - imgflip template pages (imgflip.com/s/meme/*)
 //   imgflip-   - i.imgflip.com CDN
@@ -76,7 +82,6 @@ export const memes: string[] = [
   '/memes/arsenal-509deaa014f46b1c9ddeef809427c2b4.jpg',
   '/memes/arsenal-5106f17b1847987002915f4935605e8f.jpg',
   '/memes/arsenal-52196335fd48cd986f787deabe50e2e9.jpg',
-  '/memes/arsenal-55e68241ea3ac666ffd233a0dedd8b23.jpg',
   '/memes/arsenal-56a5bff044c3b882002a238fb16dff5c.jpg',
   '/memes/arsenal-5862a1ee77a010650806054ab3843bc4.jpg',
   '/memes/arsenal-591878162f163d08590947a86c8eaa38.jpg',
@@ -93,7 +98,6 @@ export const memes: string[] = [
   '/memes/arsenal-725f76483851c7cc37b99b888c4ae3ae.jpg',
   '/memes/arsenal-7451e639353241ed1963b06e0f0133a3.jpg',
   '/memes/arsenal-76228631d303b8205d875d2af065772e.jpg',
-  '/memes/arsenal-77a2d73cfe32cc48f3147c165147d9de.jpg',
   '/memes/arsenal-77c0e0d8afa07870c2cc2423efcf207a.jpg',
   '/memes/arsenal-78081838e2d9fadd695ca128563eaa90.jpg',
   '/memes/arsenal-7854b8a5bb1206aa040e287e48c7dd9b.jpg',
@@ -226,7 +230,6 @@ export const memes: string[] = [
   '/memes/arsenal-f7f99bfda039f2314226ed6f03308e3c.jpg',
   '/memes/arsenal-fa53a9e32b3874c6d4c67237d615b3f9.jpg',
   '/memes/arsenal-fa664aed2c1457ef6f425997cceccd20.jpg',
-  '/memes/arsenal-fa77f10d20ac7df018906fd714eeb746.jpg',
   '/memes/arsenal-fb62b2ef9f5e20812f426f6b9c097143.jpg',
   '/memes/arsenal-fd60347ca1f37da8f89b6f3a2f4e76b3.jpg',
   '/memes/Arthur-Fist.jpg',
@@ -271,7 +274,6 @@ export const memes: string[] = [
   '/memes/I-Have-No-Idea-What-I-Am-Doing.jpg',
   '/memes/I-Know-That-Feel-Bro.jpg',
   '/memes/Ill-Have-You-Know-Spongebob.jpg',
-  '/memes/Imagination-Spongebob.jpg',
   '/memes/imgflip-145qvv.jpg',
   '/memes/imgflip-151cjr.jpg',
   '/memes/imgflip-16uw4q.jpg',
@@ -312,7 +314,6 @@ export const memes: string[] = [
   '/memes/imgflip-3umnr3.jpg',
   '/memes/imgflip-3xc256.png',
   '/memes/imgflip-44eggm.png',
-  '/memes/imgflip-472b3c.jpg',
   '/memes/imgflip-474kzy.png',
   '/memes/imgflip-47fb8x.jpg',
   '/memes/imgflip-4s9xn3.jpg',
@@ -357,7 +358,6 @@ export const memes: string[] = [
   '/memes/Leonardo-Dicaprio-Wolf-Of-Wall-Street.jpg',
   '/memes/LOL-Guy.jpg',
   '/memes/Look-At-Me.jpg',
-  '/memes/Marked-Safe-From.jpg',
   '/memes/Mocking-Spongebob.jpg',
   '/memes/Money-Money.jpg',
   '/memes/Monkey-Puppet.jpg',
@@ -383,7 +383,6 @@ export const memes: string[] = [
   '/memes/Star-Wars-Yoda.jpg',
   '/memes/Success-Kid-Original.jpg',
   '/memes/Surprised-Koala.jpg',
-  '/memes/Surprised-Pikachu.jpg',
   '/memes/Thats-a-paddlin.jpg',
   '/memes/The-Rock-Driving.jpg',
   '/memes/The-Scroll-Of-Truth.jpg',
