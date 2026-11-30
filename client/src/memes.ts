@@ -12,24 +12,24 @@
 // A further 9 meme-arsenal URLs were supplied on 2026-11-28: 7 were new and
 // were added, the other 2 were already here (byte-identical, same md5).
 //
-// On 2026-12-01 seven images were removed as duplicates of ones already in the
-// set - same picture, different file, so a hand could show it twice. They were
-// spotted on a numbered contact sheet of the whole catalogue and confirmed by
-// perceptual hash. Note that near-duplicates survive this check when they are
-// re-crops or carry a caption band, so a plain md5 pass is not enough.
+// On 2026-12-01 seventeen images were removed as duplicates of ones already in
+// the set - same picture, different file, so a hand could show it twice. They
+// are byte-different (re-crops, rescales, or a version carrying a caption
+// band), which is why the earlier md5 pass did not catch them; they were found
+// on a numbered contact sheet of the whole catalogue and confirmed by
+// perceptual hash over several crops. Where copies differed in quality the
+// largest was kept. A plain md5 pass is not enough here - check perceptually.
 //
 // Filename prefixes record where an image came from:
 //   (none)     - imgflip template pages (imgflip.com/s/meme/*)
 //   imgflip-   - i.imgflip.com CDN
 //   arsenal-   - meme-arsenal.com (www pages and the images. CDN)
 export const memes: string[] = [
-  '/memes/Ancient-Aliens.jpg',
   '/memes/And-Just-Like-That.jpg',
   '/memes/arsenal-0227a3e5cb8a23e9433865e4da9fd196.jpg',
   '/memes/arsenal-02cb04ef76816df2c9420df483aaf13d.jpg',
   '/memes/arsenal-03864b16d55a02c8328c6352f1c1fd44.jpg',
   '/memes/arsenal-0519a174ee42aa3b781eb0813799f957.jpg',
-  '/memes/arsenal-085f97d2f5552b1f859c583ad091f466.jpg',
   '/memes/arsenal-08925d172ddf050deca395eb1ac0a23a.jpg',
   '/memes/arsenal-0bea688370f9087697b414dc97e724e4.jpg',
   '/memes/arsenal-0d9efb4de1eb24b172e0231604cb2609.jpg',
@@ -38,7 +38,6 @@ export const memes: string[] = [
   '/memes/arsenal-10f73b74815f63d2a90133d39f571daa.jpg',
   '/memes/arsenal-12c79079537a1b3feb137206448f016d.jpg',
   '/memes/arsenal-14c55c6c100fff763addc50d14d01ef4.jpg',
-  '/memes/arsenal-1620c8d11888a1c053453e1ece1fd251.jpg',
   '/memes/arsenal-17a5bb3304d6499d8bf4e9f34d51324f.jpg',
   '/memes/arsenal-195d5945afcaa746501c12f2edc5d5ac.jpg',
   '/memes/arsenal-19ad1bfbbc7ad67c5c8c92ea6b23c25b.jpg',
@@ -46,7 +45,6 @@ export const memes: string[] = [
   '/memes/arsenal-1bbcb6e2aa545ea9f3a2a4ea4a9e1c5d.jpg',
   '/memes/arsenal-1bd976601a4db3f99c633cb13766c0cc.jpg',
   '/memes/arsenal-1c2dc9dcc2045295d3d1e493a9a15f68.jpg',
-  '/memes/arsenal-1ce6eb5994d00ebb010bb0c5c4ca207c.jpg',
   '/memes/arsenal-1dbb9cb239c3f5832f6afd20c23843d6.jpg',
   '/memes/arsenal-1f2980e17fef3d4fa7e25bc0765ddf0f.jpg',
   '/memes/arsenal-1f8c6bbfe5d36c36a4fc94ba9e418456.jpg',
@@ -69,7 +67,6 @@ export const memes: string[] = [
   '/memes/arsenal-36e7ac2523a7fc1ec586473737359410.jpg',
   '/memes/arsenal-39f7b250967b11ae054bf7a562ede3e8.jpg',
   '/memes/arsenal-3b620f472322f1d1569cc38c671b6401.jpg',
-  '/memes/arsenal-3dde027dad106740b6cede8f02c3f5e9.jpg',
   '/memes/arsenal-3e8097fd6967dac0f0b157cb81b08c7e.jpg',
   '/memes/arsenal-428b83bf1e5f874f9401c2a893ae3329.jpg',
   '/memes/arsenal-47b6ca1f9b16290dd5f8aa9c7638b867.jpg',
@@ -146,7 +143,6 @@ export const memes: string[] = [
   '/memes/arsenal-9e8f8fd555ae1f069dd8d33a659f8f1f.jpg',
   '/memes/arsenal-a00f8b34ecc9c2ded0c9b221fe871de2.jpg',
   '/memes/arsenal-a05432c571e011e69a07c43aecdd9151.jpg',
-  '/memes/arsenal-a06376f4b5c17034366bc16e2eee617c.jpg',
   '/memes/arsenal-a0d9721f6d16347f812b985d3dac920d.jpg',
   '/memes/arsenal-a123174aa3abd1a7fd7352dcb1de8b1c.jpg',
   '/memes/arsenal-a1f590cbf7bb823bb4cbd70ba601d44c.jpg',
@@ -155,7 +151,6 @@ export const memes: string[] = [
   '/memes/arsenal-a4e842c3bc540901271eb69ef6c9689d.jpg',
   '/memes/arsenal-a4f0022c98c982f15cc6dcf4310ac836.jpg',
   '/memes/arsenal-a4f04567988a19bb2b84023b5a7a112d.jpg',
-  '/memes/arsenal-a58782260d95cc4c5f73e1e6f5d2cb79.jpg',
   '/memes/arsenal-a65e3a6113ea8c8c595b41b54f1da39c.jpg',
   '/memes/arsenal-a890bcd867fff5e492cb17734a0338a5.jpg',
   '/memes/arsenal-a9bc2e4bd7529ce22354abde1aa28c1a.jpg',
@@ -261,7 +256,6 @@ export const memes: string[] = [
   '/memes/Excited-Cat.jpg',
   '/memes/Expanding-Brain.jpg',
   '/memes/Face-You-Make-Robert-Downey-Jr.jpg',
-  '/memes/Futurama-Fry.jpg',
   '/memes/Gollum.jpg',
   '/memes/Good-Guy-Putin.jpg',
   '/memes/Grandma-Finds-The-Internet.jpg',
@@ -334,7 +328,6 @@ export const memes: string[] = [
   '/memes/imgflip-ere3z.jpg',
   '/memes/imgflip-gx29i.jpg',
   '/memes/imgflip-h62sv.jpg',
-  '/memes/imgflip-jafn4.jpg',
   '/memes/imgflip-lukr1.jpg',
   '/memes/imgflip-nx89n.jpg',
   '/memes/imgflip-o63vh.jpg',
@@ -360,7 +353,6 @@ export const memes: string[] = [
   '/memes/Look-At-Me.jpg',
   '/memes/Mocking-Spongebob.jpg',
   '/memes/Money-Money.jpg',
-  '/memes/Monkey-Puppet.jpg',
   '/memes/Neil-deGrasse-Tyson.jpg',
   '/memes/One-Does-Not-Simply.jpg',
   '/memes/Oprah-You-Get-A.jpg',
