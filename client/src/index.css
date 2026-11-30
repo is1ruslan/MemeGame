@@ -251,7 +251,18 @@ footer svg:hover {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  margin-left: -1.5vw;
+  /*
+    Bootstrap's reboot gives every ul `padding-left: 2rem` and border-box
+    sizing. On a 360px phone that left the rack 328px of content for three
+    110.8px cards, so the third wrapped and the deck showed two columns
+    instead of three; wider phones had just enough slack to hide it. This is
+    a card rack, not a bulleted list, so it needs no list indent - and with
+    the indent gone three cards fit any viewport down to 188px. The negative
+    margins that used to sit here (-1.5vw, -3.5vw on phones) existed only to
+    drag the rack back out from under that indent; they are gone with it.
+  */
+  padding-left: 0;
+  margin-left: 0;
 }
 
 .mymemes {
@@ -353,8 +364,9 @@ footer svg:hover {
   }
 
   .memes-list {
-    width: 100vw;
-    margin-left: -3.5vw;
+    /* 100% of the rack's own container, not 100vw: vw includes the scrollbar
+       and would overflow by its width on desktop. */
+    width: 100%;
   }
 
   .mymemes {
